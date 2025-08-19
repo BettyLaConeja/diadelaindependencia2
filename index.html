@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ruleta de Preguntas - Uruguay</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to bottom, #f2f9ff, #cce6ff);
+      color: #003366;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      color: #ffcc00;
+      text-shadow: 2px 2px #003366;
+      margin-bottom: 10px;
+    }
+
+    .wheel-container {
+      position: relative;
+      margin: 40px auto;
+      width: 300px;
+      height: 300px;
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 8px solid #003366;
+      position: relative;
+      transition: transform 4s cubic-bezier(0.33, 1, 0.68, 1);
+    }
+
+    .pointer {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-bottom: 30px solid red;
+    }
+
+    #spinBtn {
+      padding: 10px 20px;
+      font-size: 1.2em;
+      margin-top: 20px;
+      border: none;
+      border-radius: 10px;
+      background-color: #0077cc;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    #spinBtn:hover {
+      background-color: #005fa3;
+    }
+
+    .question-box {
+      margin-top: 30px;
+      font-size: 1.2em;
+      background-color: #ffffffdd;
+      padding: 15px;
+      border-radius: 10px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+      border: 2px solid #003366;
+      box-shadow: 0 0 10px #00336655;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🇺🇾 Ruleta de Preguntas de Uruguay</h1>
+  <p>🎯 Haz girar la ruleta y respondé la pregunta que toque</p>
+
+  <div class="wheel-container">
+    <div class="pointer"></div>
+    <canvas id="wheel" class="wheel" width="300" height="300"></canvas>
+  </div>
+
+  <button id="spinBtn">🎡 Girar la Ruleta</button>
+
+  <div class="question-box" id="questionBox">Presioná el botón para obtener una pregunta</div>
+
+  <script>
+    const questions = [
+      "¿Cuál es la capital de Uruguay?",
+      "¿Con qué países limita Uruguay?",
+      "¿Cuál es el río más importante que atraviesa Uruguay?",
+      "¿Qué océano baña las costas uruguayas?",
+      "¿En qué año Uruguay declaró su independencia?",
+      "¿Cuál fue el primer presidente de Uruguay?",
+      "¿Qué significa el nombre Uruguay?",
+      "¿Cuál es el departamento más pequeño de Uruguay?",
+      "¿Qué personaje histórico lideró la lucha por la independencia de Uruguay en la primera etapa?",
+      "¿En qué año se abolió la esclavitud en Uruguay? ¿Qué significó?",
+      "¿Qué tratado internacional dividió la Banda Oriental entre Portugal y España?",
+      "¿De qué año es la primera Constitución de Uruguay?",
+      "¿Qué período histórico se conoce con el nombre de “Guerra Grande“?",
+      "¿Cuál es el nombre del estadio nacional de fútbol de Uruguay?",
+      "¿Cuáles son los símbolos patrios que representan a Uruguay?",
+      "¿Cuántos presidentes tuvo Uruguay hasta la fecha?",
+      "¿Cuántos habitantes tiene Uruguay actualmente? ¿Y hacia 1830?",
+      "¿Qué significan los símbolos del Escudo de Uruguay?",
+      "¿Qué ocurrió un 18 de julio de 1830?",
+      "¿Qué ocurrió un 12 de octubre de 1825?",
+      "¿Qué pasó un 28 de febrero de 1811?",
+      "¿Qué sucedió un 18 de mayo de 1811?",
+      "¿Quién fue el primer presidente uruguayo del siglo XX?",
+      "¿Cómo se llamaba el periódico colorado fundado por José Batlle y Ordóñez?",
+      "¿Aparicio Saravia fue presidente de Uruguay? Fundamentá la respuesta",
+      "¿En qué año votaron por primera vez las mujeres en nuestro país?",
+      "¿Qué papel jugó José Pedro Varela en la historia de Uruguay?",
+      "¿Cuál es el deporte más popular en Uruguay?",
+      "¿En qué año comenzó la dictadura cívico-militar en Uruguay?",
+      "¿Cuál es el nombre oficial de Uruguay? ¿Cómo se llamaba nuestro territorio en la etapa que dominaron los portugueses y brasileros?",
+      "¿Quién fue Lorenzo Latorre?",
+      "¿Qué se celebra en nuestro país cada 19 de junio?",
+      "¿Cuál es el significado de nuestra bandera? ¿En qué año se la creó?",
+      "En 1830 ¿cuántos departamentos existían en el país? ¿Cuáles eran?",
+      "¿Cuál es la principal actividad económica de Uruguay?",
+      "¿Qué es el mate y cuál es su importancia cultural?",
+      "¿Cuál es el plato típico más famoso en Uruguay?",
+      "¿Cuál es la forma de gobierno de Uruguay?",
+      "¿Cuáles son los partidos políticos tradicionales de Uruguay?",
+      "¿Cuál es el porcentaje de alfabetización de Uruguay actualmente?",
+      "¿Cuál es la edad mínima para votar en Uruguay?",
+      "¿Qué significa la palabra gaucho?",
+      "¿Cuántos mundiales ha ganado Uruguay?",
+      "¿Qué es Peñarol y Nacional?",
+      "¿En qué año fue creado el departamento de Artigas?",
+      "¿Qué monumento en nuestra ciudad se construyó para homenajear a los héroes de 1825?",
+      "¿En qué año se inauguró el Puente de la Concordia?",
+      "¿Por qué nuestra principal avenida se llama Carlos Lecueder? ¿Quién fue?",
+      "¿Por qué el estadio más importante de nuestra ciudad se llama Matías González?"
+    ];
+
+    let remainingQuestions = [...questions];
+    const questionBox = document.getElementById("questionBox");
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const spinBtn = document.getElementById("spinBtn");
+
+    const numSlices = remainingQuestions.length;
+    const sliceAngle = 2 * Math.PI / numSlices;
+
+    function drawWheel() {
+      for (let i = 0; i < numSlices; i++) {
+        ctx.beginPath();
+        ctx.fillStyle = i % 2 === 0 ? "#ffcc00" : "#0077cc";
+        ctx.moveTo(150, 150);
+        ctx.arc(150, 150, 150, i * sliceAngle, (i + 1) * sliceAngle);
+        ctx.lineTo(150, 150);
+        ctx.fill();
+      }
+    }
+
+    drawWheel();
+
+    spinBtn.addEventListener("click", () => {
+      if (remainingQuestions.length === 0) {
+        questionBox.textContent = "🎉 ¡Se terminaron las preguntas!";
+        return;
+      }
+
+      spinBtn.disabled = true;
+
+      const randomIndex = Math.floor(Math.random() * remainingQuestions.length);
+      const selectedQuestion = remainingQuestions[randomIndex];
+
+      const angle = (360 / remainingQuestions.length) * randomIndex + (360 * 5); // Vuelta extra
+      canvas.style.transform = `rotate(-${angle}deg)`;
+
+      setTimeout(() => {
+        questionBox.textContent = `📝 Pregunta: ${selectedQuestion}`;
+        remainingQuestions.splice(randomIndex, 1); // Eliminar la pregunta ya usada
+        spinBtn.disabled = false;
+      }, 4500);
+    });
+  </script>
+
+</body>
+</html>
